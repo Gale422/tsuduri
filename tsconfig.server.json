@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "types": ["@cloudflare/vitest-plugin/types", "node"]
+  },
+  "include": ["src/server", "test/server", "cloudflare.config.ts", ".cloudflare/types"],
+  "exclude": []
+}

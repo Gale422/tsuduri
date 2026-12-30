@@ -1,0 +1,8 @@
+node_modules/
+.cloudflare/
+/game-data/
+.env*
+.dev.vars*
+/docs/*
+!/docs/SPECS/
+!/docs/design.md
