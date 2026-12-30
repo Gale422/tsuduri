@@ -1,0 +1,53 @@
+name: サイトを置く
+
+on:
+  push:
+    tags: ["**"]
+  # 「Actions」の画面から手で始める
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同時に 2 つ置かない
+concurrency: deploy
+
+jobs:
+  deploy:
+    name: 確かめてから本番に置く
+    # タグを消しただけの時は置かない
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      cf: node --env-file=no-telemetry.env node_modules/cf/bin/cf
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: ライブラリを入れる
+        run: npm ci
+      - name: ゲームのデータを取り出す
+        run: base64 -di <<< "$GAME_DATA" | tar xz
+        env:
+          GAME_DATA: ${{ secrets.GAME_DATA }}
+      - name: ライブラリの脆弱性を調べる
+        run: npm audit --omit=dev
+      - name: 組み立てる
+        run: npm run build
+      - name: 型を検査する
+        run: npm run typecheck
+      - name: テストを動かす
+        run: npm test
+      - name: データベースの表を新しくしてサイトを置く
+        # パイプの左の失敗でも止める
+        shell: bash
+        # 鍵のファイルを渡さないと、サイトに入っている鍵をそのまま使う。
+        # 記録はだれでも読めるので、サイトのアドレスを伏せる
+        run: |
+          $cf d1 migrations apply "$(node -p 'require("./.cloudflare/output/v1/workers/default/worker.config.json").env.DB.id')" --dir migrations
+          $cf deploy --prebuilt 2>&1 | sed -E 's/[^ ]+\.workers\.dev/***/g'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -140,6 +140,26 @@ npx cf deploy --secrets-file .env.secrets
 新しい版を取り込んだら、`npm install` をして、「データベースを作る」の表を作る命令と「サイトを置く」の命令をもう一度動かします。
 保存したシートは消えません。
 
+### タグを送って自動で置く
+
+自分の GitHub のリポジトリに次の 3 つのシークレットを登録すると、タグを送るたびに、検査とテストに合格した版がサイトに置かれます。
+先に「サイトを置く」までを済ませてください。
+
+- `CLOUDFLARE_API_TOKEN` は Cloudflare の API トークン
+  - 権限は「Workers Scripts」と「D1」の編集の 2 つ
+- `CLOUDFLARE_ACCOUNT_ID` は Cloudflare のアカウントの ID
+- `GAME_DATA` は次の命令で出てくる文字
+
+```bash
+tar cz game-data | base64
+```
+
+- 登録する場所はリポジトリの「Settings」の「Secrets and variables」の「Actions」
+- `game-data/` を直した時は `GAME_DATA` を登録し直す
+- `.env.secrets` を直した時は「サイトを置く」の命令を自分で動かす
+- タグを送らずに置く時は「Actions」の「サイトを置く」で「Run workflow」を押す
+  - 選んだブランチのいちばん新しい記録が置かれる
+
 ## 開発
 
 ```bash
