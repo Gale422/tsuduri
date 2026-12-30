@@ -1,0 +1,618 @@
+/* 部品ごとの指定が必ず勝つように、レイヤーに入れる */
+@layer shared {
+  /* 色とフォント。--main-* と --sub-* はシートの装飾設定で変わる */
+  :root {
+    --main-h: 214;
+    --main-s: 48%;
+    --main-l: 30%;
+    --sub-h: 214;
+    --sub-s: 18%;
+
+    --main: hsl(var(--main-h) var(--main-s) var(--main-l));
+    --main-text: light-dark(var(--main), hsl(var(--main-h) 62% 78%));
+    --on-main: #fff;
+    --page: light-dark(hsl(var(--sub-h) var(--sub-s) 93%), hsl(var(--sub-h) var(--sub-s) 8%));
+    --sheet: light-dark(#fff, hsl(var(--sub-h) 14% 13%));
+    --tint: light-dark(hsl(var(--main-h) 40% 94%), hsl(var(--main-h) 24% 21%));
+    --ink: light-dark(#1c2330, #e5e8ef);
+    --ink-soft: light-dark(#5b6476, #9aa4b6);
+    --line: light-dark(#d3d8e1, #343c4a);
+    --field: light-dark(#f6f8fb, hsl(var(--sub-h) 14% 17%));
+    --field-line: light-dark(#b9c1ce, #4a5466);
+    --error: light-dark(#c0262d, #ff8589);
+    --error-tint: light-dark(#fdeaea, #46232a);
+
+    --font: "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+    --serif: "BIZ UDPMincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    --mono: Consolas, "BIZ UDGothic", monospace;
+
+    /* 入力欄の高さ、隣り合う欄の間隔、まとまりの間隔 */
+    --control: 1.6rem;
+    --gap: 0.35rem;
+    --space: 0.75rem;
+    --radius: 0.25rem;
+
+    /* 1 行に収まる時の、ヘッダーの上の段と、その下のツールバーの高さ */
+    --top-bar: 3.1rem;
+    --tool-bar: 2.4rem;
+
+    /* 入力画面の目次と、読む時に目が左右に大きく動かない本文と、その間の幅 */
+    --contents: 12rem;
+    --between: 1.5vw;
+    --text: 60rem;
+
+    /* 入力画面で、画面の中央に並べるものの幅。目次は、並べても本文が狭くならない画面にだけ出す */
+    --layout: min(96vw, var(--text));
+
+    @media (width >= 75em) {
+      --layout: min(96vw, var(--contents) + var(--between) + var(--text));
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 0.875rem/1.5 var(--font);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* 入力欄 */
+  input,
+  select,
+  textarea,
+  button {
+    color: inherit;
+    font: inherit;
+  }
+
+  :where(
+    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    select,
+    textarea
+  ) {
+    width: 100%;
+    min-width: 0;
+    height: var(--control);
+    padding: 0 0.5em;
+    border: 1px solid var(--field-line);
+    border-radius: var(--radius);
+    background: var(--field);
+
+    &:is(input):read-only {
+      border-style: dotted;
+      background: none;
+      font-weight: bold;
+    }
+  }
+
+  :where(select) {
+    padding: 0 0.15em;
+  }
+
+  :where(textarea) {
+    display: block;
+    height: auto;
+    padding: 0.3em 0.5em;
+    resize: vertical;
+    field-sizing: content;
+  }
+
+  :where(input, select, textarea, button):focus-visible {
+    outline: 2px solid var(--main-text);
+    outline-offset: 0;
+  }
+
+  ::placeholder {
+    color: var(--ink-soft);
+    opacity: 0.75;
+  }
+
+  [aria-invalid="true"] {
+    border-bottom: 2px solid var(--error);
+    background: var(--error-tint);
+  }
+
+  /* 項目名と表の見出し */
+  .caption {
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  /* 使い方の説明 */
+  .note {
+    margin: var(--gap) 0 0;
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+  }
+
+  /* 値に添える短い語 */
+  .tag {
+    flex: none;
+    padding: 0 0.5em;
+    border-radius: var(--radius);
+    background: var(--tint);
+    color: var(--main-text);
+    font-size: 0.75rem;
+    line-height: 1.8;
+  }
+
+  /* 計算結果。数の途中では折り返さない */
+  .calculated {
+    font-weight: bold;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* 上下の行と桁をそろえる数 */
+  .number {
+    padding-right: 0.5em;
+    text-align: right;
+  }
+
+  /* 合計の行 */
+  .sum {
+    background: var(--tint);
+    color: var(--main-text);
+  }
+
+  /* 画面を作り終えるまで出す文字 */
+  .loading {
+    display: grid;
+    place-items: center;
+    height: 100dvh;
+    margin: 0;
+  }
+
+  /* 本文の上のお知らせ */
+  .banner {
+    margin: 0;
+    padding: var(--gap) var(--space);
+    border: 1px solid var(--main-text);
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--tint);
+
+    :any-link {
+      color: var(--main-text);
+    }
+  }
+
+  /* 枠のあるボタンは、どこに置いても、まわりに余白を空ける */
+  .plain,
+  .add {
+    margin: var(--gap);
+  }
+
+  /* ボタンか、ボタンの形のリンク */
+  .plain {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--control);
+    padding: 0 0.75em;
+    border: 1px solid var(--field-line);
+    border-radius: var(--radius);
+    background: var(--sheet);
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-current="page"] {
+      border-color: var(--main-text);
+      background: var(--tint);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  /* ヘッダーの上の段。サイトと画面の名前と、サイト全体の操作を並べる */
+  .top-bar {
+    display: flex;
+    gap: 0 var(--space);
+    align-items: center;
+    min-height: var(--top-bar);
+    padding: 0 var(--space);
+    background: var(--main);
+    color: var(--on-main);
+
+    /* サイトかゲームか画面の名前 */
+    .place {
+      color: inherit;
+      font: bold 1.125rem/1.2 var(--serif);
+      text-decoration: none;
+
+      &:any-link:hover {
+        text-decoration: underline;
+      }
+    }
+
+    /* サイトの中の、今の場所を表す名前。前の名前との間に区切りを出す */
+    .crumb {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &::before {
+        margin-right: var(--gap);
+        font-weight: normal;
+        content: "›" / "";
+      }
+    }
+
+    .plain {
+      border-color: rgb(255 255 255 / 40%);
+      background: none;
+
+      &:hover {
+        background: rgb(255 255 255 / 14%);
+      }
+
+      &[aria-disabled="true"] {
+        background: none;
+        cursor: default;
+        opacity: 0.5;
+      }
+    }
+  }
+
+  /* 縦に並べて選ばせる、ボタンかリンク */
+  .menu-item {
+    display: block;
+    width: 100%;
+    padding: 0.4em 0.7em;
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--tint);
+    }
+  }
+
+  /* 字の並びをそのまま読む、等幅の文 */
+  .code {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+
+  .add {
+    grid-column: 1 / -1;
+    justify-self: start;
+    height: var(--control);
+    padding: 0 1em;
+    border: 1px dashed var(--main-text);
+    border-radius: var(--radius);
+    background: none;
+    color: var(--main-text);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--tint);
+    }
+  }
+
+  /* ボタンの形の選択肢。中のチェックボックスかラジオボタンは見えなくする */
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--control);
+    padding: 0 0.75em;
+    border: 1px solid var(--field-line);
+    border-radius: var(--radius);
+    background: var(--field);
+    white-space: nowrap;
+    cursor: pointer;
+
+    & > input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: inherit;
+    }
+
+    &:has(:checked) {
+      border-color: var(--main);
+      background: var(--main);
+      color: var(--on-main);
+      font-weight: bold;
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--main-text);
+      outline-offset: 1px;
+    }
+
+    &:has(:disabled) {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  /* 表のマスのどこを押しても切り替わる、大きめのチェックボックスかラジオボタン */
+  .cell-check {
+    display: grid;
+    place-items: center;
+    min-height: var(--control);
+    cursor: pointer;
+
+    & > input {
+      width: 1.4rem;
+      height: 1.4rem;
+      margin: 0;
+      accent-color: var(--main-text);
+      cursor: inherit;
+    }
+
+    &:has(:disabled) {
+      cursor: default;
+    }
+  }
+
+  /*
+   * ボタンか入力欄のそばに重ねて出す popover。
+   * .popup-anchor の要素の下に出し、画面に入らない時は上か左に出す。組ごとに .popup-scope で囲む
+   */
+  .popup-scope {
+    anchor-scope: --popup;
+  }
+
+  .popup-anchor {
+    anchor-name: --popup;
+  }
+
+  .popup {
+    position-anchor: --popup;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    inset: auto;
+    width: max-content;
+    max-width: 100vw;
+    margin: 2px 0;
+    padding: 0.3em;
+    border: 1px solid var(--field-line);
+    border-radius: var(--radius);
+    background: var(--sheet);
+    box-shadow: 0 0.4rem 1.1rem rgb(0 0 0 / 20%);
+    color: var(--ink);
+  }
+
+  /* 終えるまでほかの操作をさせない窓 */
+  dialog {
+    max-width: 96vw;
+    max-height: 96dvh;
+    padding: var(--space);
+    border: 1px solid var(--field-line);
+    border-radius: var(--radius);
+    background: var(--sheet);
+    color: var(--ink);
+
+    &::backdrop {
+      background: rgb(0 0 0 / 60%);
+    }
+  }
+
+  /* 横に並べて、入らない分を折り返す。--basis は 1 つに要る幅の目安、--grow は余った幅に広げる割合 */
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+    align-items: end;
+
+    & > * {
+      flex: var(--grow, 1) 1 var(--basis, 8em);
+      min-width: 0;
+    }
+  }
+
+  /* 縦に並べたセクション。中の部品は、画面ではなくこの要素の幅に合わせて並び方を変える */
+  .boxes {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space);
+    min-width: 0;
+  }
+
+  /* 枠で囲んだセクションと、関連するセクションを 1 枚にまとめる枠 */
+  .box:not(.box-group *),
+  .box-group {
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--sheet);
+  }
+
+  /* 枠の中のセクションは、線で区切る */
+  .box-group .box:not(.box-group > :first-child) {
+    border-top: 1px solid var(--field-line);
+  }
+
+  /* 横に並べたセクション */
+  .sections {
+    --basis: 24em;
+
+    gap: var(--space);
+    align-items: stretch;
+  }
+
+  /* 1 行全部を使う要素 */
+  .full {
+    flex-basis: 100%;
+    grid-column: 1 / -1;
+  }
+
+  /* すべての行で列の幅を共有する表。列の幅は --columns で決める */
+  .grid-table {
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: var(--gap);
+  }
+
+  .grid-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: var(--gap);
+  }
+
+  /*
+   * 2 列目から始まる見出しの行。表をスクロールしている間も上に残る。
+   * ほかの行より手前に描かれるように、表の中のいちばん後ろに書いて 1 行目に置く。
+   * 上にヘッダーが重なる画面では、重なる高さを --covered にする
+   */
+  .headings {
+    position: sticky;
+    top: var(--covered, 0);
+    grid-row: 1;
+    align-items: end;
+    background: var(--sheet);
+
+    & > :first-child {
+      grid-column: 2;
+    }
+  }
+
+  /*
+   * 幅が足りない時に、見出しの行の代わりに項目名を出して欄を折り返す表。
+   * 欄が狭くても読める表には .compact を付けて、もっと狭くなるまで折り返さない
+   */
+  .stacks {
+    --row: flex;
+    --row-align: end;
+    --headings: none;
+    --caption-position: static;
+    --caption-clip: none;
+
+    &,
+    .grid-row {
+      display: var(--row);
+      flex-wrap: wrap;
+      align-items: var(--row-align);
+    }
+
+    .grid-row {
+      column-gap: inherit;
+    }
+
+    & > *,
+    .grid-row > .grid-row {
+      flex-basis: 100%;
+    }
+
+    & > .headings {
+      display: var(--headings);
+      align-items: end;
+    }
+
+    & > .add {
+      flex-basis: auto;
+    }
+
+    .grid-row > .labeled {
+      position: relative;
+      flex: 1 1 var(--basis, 8em);
+
+      & > .caption {
+        position: var(--caption-position);
+        inset: 0;
+        overflow: hidden;
+        clip-path: var(--caption-clip);
+      }
+    }
+  }
+
+  /* 見出しの行を出す間も、読み上げのために項目名を見えなくするだけで残す */
+  @container (width >= 64em) {
+    .stacks {
+      --row: grid;
+      --row-align: start;
+      --headings: grid;
+      --caption-position: absolute;
+      --caption-clip: inset(50%);
+    }
+  }
+
+  @container (width >= 46em) {
+    .stacks.compact {
+      --row: grid;
+      --row-align: start;
+      --headings: grid;
+      --caption-position: absolute;
+      --caption-clip: inset(50%);
+    }
+  }
+
+  /* 計算の段がある表。--cell-space はマスの左右の余白、--operator は ＋ か ＝ を出す幅 */
+  .sheet-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 0.2rem var(--cell-space, 0.2rem);
+    }
+
+    th {
+      font-weight: normal;
+    }
+
+    tbody tr + tr > * {
+      border-top: 1px solid var(--line);
+    }
+
+    /* 左に ＋ か ＝ を出す列 */
+    .plus,
+    .equals {
+      position: relative;
+      padding-left: var(--operator, 1.25rem);
+
+      &:is(td)::before {
+        position: absolute;
+        inset: 0 auto 0 0;
+        display: grid;
+        place-items: center;
+        width: var(--operator, 1.25rem);
+        color: var(--ink-soft);
+        font-size: 0.75rem;
+      }
+    }
+
+    td.plus::before {
+      content: "＋";
+    }
+
+    td.equals::before {
+      content: "＝";
+    }
+  }
+
+  /* ドラッグ中の行と、移動先の位置 */
+  .is-dragged {
+    opacity: 0.45;
+  }
+
+  .drops-before {
+    box-shadow: 0 -3px 0 var(--main-text);
+  }
+
+  .drops-after {
+    box-shadow: 0 3px 0 var(--main-text);
+  }
+}
