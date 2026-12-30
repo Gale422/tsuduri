@@ -1,0 +1,72 @@
+/* タレントを置く場所。色は、枠の種類ごとと候補で変わる */
+.talent-place {
+  --kind: var(--ink-soft);
+
+  padding: var(--gap) calc(var(--gap) * 1.5);
+  border-left: 0.3rem solid var(--kind);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--kind) 9%, var(--sheet));
+
+  &.種族 {
+    --kind: #2f8f5b;
+  }
+
+  &.自動 {
+    --kind: #b98a12;
+  }
+
+  &.選択 {
+    --kind: #3c78c3;
+  }
+
+  &.候補 {
+    --kind: #a0528f;
+  }
+
+  /* ほかのタレントで取得したタレント */
+  .talent + .talent {
+    padding-top: var(--gap);
+    border-top: 1px dashed var(--kind);
+  }
+}
+
+/* タレントを書く表。右端の列は、行のボタンの幅だけ空ける */
+.talent-table {
+  --columns:
+    auto 2.8em auto 4.6em minmax(9.5em, 3fr) repeat(3, minmax(6.2em, 1fr)) minmax(8.6em, 1.6fr)
+    minmax(8.6em, 1.4fr) 1.6rem;
+
+  .wide {
+    --basis: 14em;
+  }
+
+  /* 枠の種類の下に、取得した世界干渉LV を積む */
+  .mark {
+    flex-direction: column;
+    grid-column: 2;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.8em;
+    min-height: var(--control);
+    line-height: calc(var(--control) * 0.55);
+  }
+
+  :is(.source, .reference, .effect) {
+    grid-row: 2;
+  }
+
+  .source {
+    flex: 1 1 8em;
+    grid-column: 2 / 5;
+  }
+
+  .effect {
+    flex: 5 1 24em;
+    grid-column: 5 / -3;
+  }
+
+  .reference {
+    flex: 1 1 8em;
+    grid-column: -3;
+  }
+}

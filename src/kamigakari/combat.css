@@ -1,0 +1,10 @@
+/* 物理攻撃に使う値と魔法攻撃に使う値の色 */
+.物理攻撃 {
+  background: light-dark(#fdf0e6, #3a281d);
+  color: light-dark(#a3470f, #f0a878);
+}
+
+.魔法攻撃 {
+  background: light-dark(#f3ecfb, #2f2540);
+  color: light-dark(#6b3fa8, #c7a6f2);
+}

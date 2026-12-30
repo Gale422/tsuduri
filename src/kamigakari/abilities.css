@@ -1,0 +1,32 @@
+/* 主能力値と判定の表と、副能力値の表などを並べる要素。表は幅いっぱいに広げずに、数を寄せて出す */
+.ability-tables {
+  --basis: auto;
+  --grow: 0;
+
+  gap: var(--space) calc(var(--space) * 2);
+  align-items: start;
+
+  /* 縮めても入らない時は、この表だけを横にスクロールする */
+  .abilities {
+    overflow-x: auto;
+  }
+
+  /* 移動の表の下に、ほかの装備品の修正の表を並べる */
+  .moves {
+    display: grid;
+    gap: var(--space);
+    justify-items: start;
+  }
+
+  .sheet-table {
+    width: auto;
+
+    :is(th, td) {
+      line-height: 1.25;
+    }
+
+    input[type="number"] {
+      width: 3.6em;
+    }
+  }
+}

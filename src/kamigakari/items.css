@@ -1,0 +1,19 @@
+/* 装備品 1 つの囲み */
+.item {
+  display: grid;
+  gap: var(--gap);
+  align-content: start;
+  padding: calc(var(--gap) * 1.3);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 1.5);
+
+  &.unequipped {
+    border-style: dashed;
+    background: var(--page);
+  }
+
+  .effect {
+    padding-left: var(--space);
+    border-left: 3px solid var(--field-line);
+  }
+}
