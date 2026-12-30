@@ -1,0 +1,6 @@
+/* サイトの中へのリンクは、サイトの外では開けないので、ただの文字にする */
+a:is([href^="/"], [href^="./"]) {
+  color: inherit;
+  text-decoration: none;
+  pointer-events: none;
+}

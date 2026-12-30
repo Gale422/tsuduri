@@ -1,0 +1,158 @@
+/* 書式を変換した文字を入れる要素 */
+.formatted {
+  overflow-wrap: anywhere;
+
+  .dots {
+    text-emphasis: filled dot;
+  }
+
+  .transparent {
+    color: transparent;
+  }
+
+  .framed {
+    padding: 0 0.35em;
+    border: 1px solid currentcolor;
+    border-radius: var(--radius);
+  }
+
+  :where(p, h3, h4, h5, h6, ul, ol, dl, dd, blockquote, pre) {
+    margin: 0;
+  }
+
+  :where(h3, h4, h5, h6) {
+    color: var(--main-text);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  :where(h3) {
+    font-size: 1.3rem;
+  }
+
+  :where(h4) {
+    font-size: 1.15rem;
+  }
+
+  :where(h6) {
+    font-size: 0.875rem;
+  }
+
+  :where(ul, ol) {
+    padding-left: 1.6em;
+  }
+
+  /* 寄せた文字。箇条書きは、点と番号が文字から離れないように、文字の幅に縮めて寄せる */
+  .left {
+    text-align: left;
+  }
+
+  .center {
+    text-align: center;
+
+    :is(ul, ol) {
+      width: fit-content;
+      margin-inline: auto;
+    }
+  }
+
+  .right {
+    text-align: right;
+
+    :is(ul, ol) {
+      width: fit-content;
+      margin-inline: auto 0;
+    }
+  }
+
+  blockquote {
+    padding-left: 0.8em;
+    border-left: 3px solid var(--field-line);
+  }
+
+  pre {
+    padding: 0.3em 0.6em;
+    border-radius: var(--radius);
+    background: var(--tint);
+    font-family: var(--mono);
+    white-space: pre-wrap;
+  }
+
+  hr {
+    margin: 0.5em 0;
+    border: 0;
+    border-top: 1px solid currentcolor;
+
+    &.dotted {
+      border-top-style: dotted;
+    }
+
+    &.dashed {
+      border-top-style: dashed;
+    }
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 1em;
+  }
+
+  dt {
+    font-weight: bold;
+  }
+
+  summary {
+    cursor: pointer;
+
+    :is(h3, h4, h5, h6) {
+      display: inline;
+    }
+  }
+
+  details > div {
+    padding-left: 1em;
+  }
+
+  /* 幅が足りない時は、表だけを横にずらして見る */
+  .table {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.1em 0.5em;
+    border: 1px solid var(--field-line);
+  }
+
+  th {
+    background: var(--tint);
+  }
+
+  .data-table {
+    :is(th, td) {
+      border-width: 1px 0;
+    }
+
+    tr:nth-child(even) td {
+      background: var(--field);
+    }
+  }
+
+  a {
+    color: var(--main-text);
+  }
+
+  /* 収支履歴の、増えた金額と減った金額 */
+  .income {
+    color: light-dark(#0b6e3a, #7fd6a4);
+  }
+
+  .expense {
+    color: var(--error);
+  }
+}
