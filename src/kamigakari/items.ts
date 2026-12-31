@@ -80,7 +80,7 @@ interface ShownEffect {
   description: string;
   /** 対象を選んだ修正 */
   bonuses: LabeledValue[];
-  /** ほかの欄の、空でない値 */
+  /** ほかの欄の値 */
   fields: LabeledValue[];
 }
 
@@ -93,7 +93,7 @@ const shownEffectOf = (effect: ItemEffect): ShownEffect => ({
   fields: [
     { label: "制限", value: effect.limit },
     { label: "価格", value: priceText(effect.price) },
-  ].filter(isFilledField),
+  ],
 });
 
 /** 読むために出す装備品。kind は種別など、fields は名称と追加効果のほかの欄の値 */
@@ -150,7 +150,7 @@ export const shownAccessoryOf = (item: Accessory): ShownItem =>
 /** 追加効果に入力があるか。対象を選んでいない修正の値は、入力に数えない */
 export function isFilledEffect(effect: ItemEffect): boolean {
   const { name, description, bonuses, fields } = shownEffectOf(effect);
-  return name !== "" || description !== "" || bonuses.length > 0 || fields.length > 0;
+  return name !== "" || description !== "" || bonuses.length > 0 || fields.some(isFilledField);
 }
 
 /** 装備品のテキストか数値の欄か追加効果に、入力があるか。fields は装備品の種類に特有の欄の値 */

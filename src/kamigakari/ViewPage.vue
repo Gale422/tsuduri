@@ -195,8 +195,15 @@ const freeHistory = formattedText(sheet.freeHistory, kamigakari.rounding);
   width: 32%;
 }
 
-.belongings :deep(td:not(:first-child, :last-child)) {
+/* 個数と価格 */
+.belongings :deep(:is(th, td):not(:first-child, :last-child)) {
   width: 5em;
+  text-align: right;
+}
+
+/* 右寄せの列の数と離す */
+.belongings :deep(:is(th, td):last-child) {
+  padding-left: 1em;
 }
 
 :is(.progress, .gold) {

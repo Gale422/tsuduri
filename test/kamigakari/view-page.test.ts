@@ -383,8 +383,8 @@ describe("項目", () => {
         ],
       });
     });
-    expect(texts("#equipment article")).toEqual(["服装甲3", "輪部位手守固い装甲2"]);
-    expect(texts("#equipment .effect")).toEqual(["守固い装甲2"]);
+    expect(texts("#equipment article")).toEqual(["服装甲3", "輪部位手守装甲2固い"]);
+    expect(texts("#equipment .effect")).toEqual(["守装甲2固い"]);
   });
 
   it.each([
@@ -393,7 +393,7 @@ describe("項目", () => {
     {
       title: "全部の欄",
       effect: { description: "固い", limit: "1戦闘中1回", price: 300, bonuses: [{ target: "装甲", value: 2 }] },
-      text: "守固い装甲2制限1戦闘中1回価格300G",
+      text: "守装甲2制限1戦闘中1回価格300G固い",
     },
   ] as const)("追加効果の$titleを出す", ({ effect, text }) => {
     const { texts } = open((sheet) => {

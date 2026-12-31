@@ -25,15 +25,23 @@ const shownFields = fields.filter(({ value }) => value !== "" || !isDisclosed())
         <SheetValue :text="String(value)" />
       </LabeledField>
     </div>
-    <div v-for="(effect, index) in effects" :key="index" class="line effect">
-      <b><SheetValue :text="effect.name" /></b>
-      <SheetValue :text="effect.description" :length="[10, 20]" />
-      <span v-for="({ label, value }, i) in effect.bonuses" :key="i" class="tag">
-        {{ label }} {{ value }}
-      </span>
-      <span v-for="{ label, value } in effect.fields" :key="label" class="caption">
-        {{ label }} <SheetValue :text="String(value)" />
-      </span>
+    <div v-if="effects.length > 0" class="effects">
+      <div v-for="(effect, index) in effects" :key="index" class="effect">
+        <div class="line">
+          <b><SheetValue :text="effect.name" /></b>
+          <div v-if="effect.bonuses.length > 0" class="line bonuses">
+            <span v-for="({ label, value }, i) in effect.bonuses" :key="i" class="tag">
+              {{ label }} {{ value }}
+            </span>
+          </div>
+        </div>
+        <span v-for="{ label, value } in effect.fields" :key="label" class="caption">
+          <template v-if="value !== ''">{{ label }} <SheetValue :text="String(value)" /></template>
+        </span>
+        <div class="description">
+          <SheetValue :text="effect.description" :length="[10, 20]" />
+        </div>
+      </div>
     </div>
     <slot></slot>
   </article>
@@ -49,5 +57,38 @@ article {
   flex-wrap: wrap;
   gap: 0 var(--space);
   align-items: baseline;
+}
+
+/* 名称と修正の列と、その右に置く 2 つの欄の列。どの追加効果でも同じ位置にそろえる */
+.effects {
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) auto max-content;
+  gap: var(--gap) var(--space);
+}
+
+.effect {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  row-gap: 0;
+  align-items: baseline;
+
+  > .line {
+    min-width: 6em;
+  }
+
+  .caption {
+    text-align: right;
+  }
+}
+
+/* いちばん長い修正が名称の右に入る幅があれば、折り返した続きも名称の右に置く */
+.bonuses {
+  flex: 1 1 min-content;
+  white-space: nowrap;
+}
+
+.description {
+  grid-column: 1 / -1;
 }
 </style>
