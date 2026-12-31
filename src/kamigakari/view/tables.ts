@@ -1,4 +1,4 @@
-import { withThousands } from "../../common/text";
+import { moneyText } from "../../sheet/money";
 import type { SheetTable } from "../../sheet/table";
 import { groupedByKind } from "../belongings";
 import { priceText } from "../items";
@@ -23,8 +23,8 @@ export const profileOf = ({ race, profile }: SheetContent) => [
 ];
 
 /** 所持金の額 */
-export const goldOf = ({ gold: { auto, amount } }: SheetContent, { gold }: Totals): string =>
-  auto ? gold.total.toLocaleString() : withThousands(amount);
+export const goldOf = (sheet: SheetContent, { gold }: Totals): string =>
+  moneyText(sheet.gold, gold.total);
 
 /** 称号の表 */
 export function titleTableOf({ mainTitle, subTitle, acquiredTitles }: SheetContent): SheetTable {

@@ -14,6 +14,7 @@ export const sampleGame: GameInfo = {
   rights: "(C)見本",
   diceBot: "SampleDice",
   initiative: "速さ",
+  rounding: Math.floor,
 };
 
 /** 見本のゲームのシートの中身 */

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import LabeledField from "../components/LabeledField.vue";
 import SectionFrame from "../components/SectionFrame.vue";
 import ZoomableImage from "../components/ZoomableImage.vue";
@@ -8,7 +7,7 @@ import { formattedText, hasContent } from "../sheet/formatting";
 import SheetValue from "../sheet/SheetValue.vue";
 import SheetViewer from "../sheet/SheetViewer.vue";
 import TextSection from "../sheet/TextSection.vue";
-import { formattedTransactions } from "../sheet/transaction-formatting";
+import TransactionsSection from "../sheet/TransactionsSection.vue";
 import ValueTable from "../sheet/ValueTable.vue";
 import { isRestricted } from "../sheet/visibility";
 import { box } from "./boxes";
@@ -48,9 +47,8 @@ const totals = totalsOf(sheet);
 
 const belongings = belongingTablesOf(sheet);
 
-const transactions = formattedTransactions(sheet.transactions);
-const showsAllTransactions = ref(false);
-const freeHistory = formattedText(sheet.freeHistory);
+const memo = formattedText(sheet.memo, kamigakari.rounding);
+const freeHistory = formattedText(sheet.freeHistory, kamigakari.rounding);
 </script>
 
 <template>
@@ -85,9 +83,6 @@ const freeHistory = formattedText(sheet.freeHistory);
         </div>
         <AbilityView :sheet :totals />
         <EquipmentView :sheet :totals />
-        <SectionFrame v-bind="box('life-path')">
-          <ValueTable v-bind="lifePathTableOf(sheet)" />
-        </SectionFrame>
       </div>
       <div class="boxes right">
         <TalentView :latent-traits="officialLatentTraits" :frames="sheet.talentFrames" />
@@ -101,33 +96,27 @@ const freeHistory = formattedText(sheet.freeHistory);
             <ValueTable v-bind="table" class="belongings" />
           </template>
         </SectionFrame>
-        <TextSection
-          v-if="hasContent(transactions)"
+        <TransactionsSection
           v-bind="box('transactions')"
-          :class="{ limited: !showsAllTransactions }"
           field="transactions"
-          :text="transactions"
-        >
-          <template #tools>
-            <button
-              type="button"
-              class="plain"
-              @click="showsAllTransactions = !showsAllTransactions"
-            >
-              {{ showsAllTransactions ? "収支履歴を畳む" : "収支履歴を展開" }}
-            </button>
-          </template>
-        </TextSection>
+          :text="sheet.transactions"
+          :rounding="kamigakari.rounding"
+        />
         <SessionView :sheet :totals />
       </div>
       <div class="boxes">
-        <SectionFrame v-bind="box('emotions')">
-          <ValueTable v-bind="emotionTableOf(sheet, isMasked)" />
-        </SectionFrame>
+        <div class="wrap sections">
+          <SectionFrame v-bind="box('life-path')" class="life-path">
+            <ValueTable v-bind="lifePathTableOf(sheet)" />
+          </SectionFrame>
+          <SectionFrame v-bind="box('emotions')" class="emotions">
+            <ValueTable v-bind="emotionTableOf(sheet, isMasked)" />
+          </SectionFrame>
+        </div>
         <SectionFrame v-bind="box('connections')">
           <ValueTable v-bind="connectionTableOf(sheet)" />
         </SectionFrame>
-        <TextSection v-bind="box('memo')" field="memo" :text="formattedText(sheet.memo)" />
+        <TextSection v-bind="box('memo')" field="memo" :text="memo" />
         <TextSection
           v-if="hasContent(freeHistory)"
           v-bind="box('free-history')"
@@ -185,7 +174,7 @@ const freeHistory = formattedText(sheet.freeHistory);
   }
 }
 
-.wrap {
+:is(.progress, .profile) {
   align-items: start;
 }
 
@@ -210,13 +199,17 @@ const freeHistory = formattedText(sheet.freeHistory);
   width: 5em;
 }
 
-/* 決めた高さを超える中身は、セクションの中でスクロールする */
-.limited :deep(.content) {
-  max-height: 16em;
-  overflow-y: auto;
-}
-
 :is(.progress, .gold) {
   font-size: 1.1rem;
+}
+
+/* 2 つの幅の目安の合計は、幅 43rem の列に収める */
+.life-path {
+  --basis: 26em;
+  --grow: 1.6;
+}
+
+.emotions {
+  --basis: 16em;
 }
 </style>

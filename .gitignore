@@ -3,6 +3,7 @@ node_modules/
 /game-data/
 .env*
 .dev.vars*
+/CLAUDE.md
 /docs/*
 !/docs/SPECS/
 !/docs/design.md

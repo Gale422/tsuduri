@@ -1,6 +1,7 @@
 import { numberOf } from "../common/number-field-value";
 import type { NumberFieldValue } from "../common/number-field-value";
 import { sum } from "../common/records";
+import { withTransaction } from "../sheet/transactions";
 import type { Belonging, Item, SheetContent } from "./sheet";
 
 /** 売れる物の 1 種類 */
@@ -21,6 +22,10 @@ export interface Sale {
   count: number;
   salePrice: number;
 }
+
+/** 個数が 1 から持っている数までの整数で、1 個の売値が 0 以上か */
+export const isInRange = ({ goods, count, salePrice }: Sale): boolean =>
+  Number.isInteger(count) && count >= 1 && count <= goods.held && salePrice >= 0;
 
 /** 価格の半額。端数は切り上げる */
 const halfOf = (price: NumberFieldValue): NumberFieldValue =>
@@ -67,7 +72,7 @@ export const goodsOf = ({ belongings, handItems, armors, accessories }: SheetCon
 export function sell(sheet: SheetContent, sales: readonly Sale[]) {
   for (const { goods, count, salePrice } of sales) {
     goods.giveUp(count);
-    if (/[^\n]$/.test(sheet.transactions)) sheet.transactions += "\n";
-    sheet.transactions += `${goods.name} ${count}個売却 ::+${salePrice}*${count}`;
+    const label = `${goods.name} ${count}個売却`;
+    sheet.transactions = withTransaction(sheet.transactions, label, `+${salePrice}*${count}`);
   }
 }

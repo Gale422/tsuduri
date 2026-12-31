@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import "./combat.css";
+import type { SheetContent } from "./sheet";
 import { attackKindOf, combatNames, isCheckName } from "./terms";
 import type { Totals } from "./totals";
+import { goldOf } from "./view/tables";
 
-/** 総計と移動と経験値を常に表示するフッター */
-defineProps<{ totals: Totals }>();
+/** 総計と移動と所持金と経験値を常に表示するフッター */
+defineProps<{ sheet: SheetContent; totals: Totals }>();
 </script>
 
 <template>
@@ -28,11 +30,14 @@ defineProps<{ totals: Totals }>();
         <dd>{{ totals.moves.戦闘移動.value }}／{{ totals.moves.全力移動.value }}</dd>
       </div>
     </dl>
-    <p class="exp">
-      <span>経験値[総計] <b>{{ totals.exp.gained.toLocaleString() }}</b></span>
-      <span>− 世界干渉LV <b>{{ totals.exp.spent.toLocaleString() }}</b></span>
-      <span>＝ 残り <b class="rest">{{ totals.exp.rest.toLocaleString() }}</b></span>
-    </p>
+    <div class="gold-and-exp">
+      <p class="gold">所持金 <b>{{ goldOf(sheet, totals) }}</b> G</p>
+      <p class="exp">
+        <span>経験値[総計] <b>{{ totals.exp.gained.toLocaleString() }}</b></span>
+        <span>− 世界干渉LV <b>{{ totals.exp.spent.toLocaleString() }}</b></span>
+        <span>＝ 残り <b class="rest">{{ totals.exp.rest.toLocaleString() }}</b></span>
+      </p>
+    </div>
   </footer>
 </template>
 
@@ -84,12 +89,29 @@ dd {
   }
 }
 
+.gold-and-exp {
+  display: flex;
+  gap: var(--space);
+  align-items: baseline;
+}
+
+p {
+  margin: 0;
+}
+
+/* 手で書いた長い文字は、半分の幅で折り返す */
+.gold {
+  flex: none;
+  max-width: 50%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .exp {
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.5em;
   align-items: baseline;
-  margin: 0;
 }
 
 .rest {

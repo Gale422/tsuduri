@@ -5,19 +5,22 @@ import AmountField from "../../src/components/AmountField.vue";
 import ExpressionField from "../../src/components/ExpressionField.vue";
 
 it.each([
-  { written: "100+20", wrong: "false" },
-  { written: "", wrong: "false" },
-  { written: "100+", wrong: "true" },
-  { written: "百", wrong: "true" },
-])("式の欄が「$written」の時に、誤りの色にするかは $wrong", ({ written, wrong }) => {
-  const field = mount(ExpressionField, { props: { label: "欄", modelValue: written } });
+  { written: "100+20", rounding: Math.ceil, wrong: "false" },
+  { written: "", rounding: Math.ceil, wrong: "false" },
+  { written: "100+", rounding: Math.ceil, wrong: "true" },
+  { written: "百", rounding: Math.ceil, wrong: "true" },
+  { written: "100/(1/2)", rounding: Math.ceil, wrong: "false" },
+  { written: "100/(1/2)", rounding: Math.floor, wrong: "true" },
+])("端数を Math.$rounding.name で直す式の欄が「$written」の時に、誤りの色にするかは $wrong", ({ written, rounding, wrong }) => {
+  const field = mount(ExpressionField, { props: { label: "欄", rounding, modelValue: written } });
   expect(field.attributes("aria-invalid")).toBe(wrong);
 });
 
 /** 欄に written を書いた時の値と、書いている間と欄を離れた後に出ている文字 */
-async function write(field: Component, written: string) {
+async function write(field: Component, written: string, props = {}) {
   const wrapper = mount(field, {
     props: {
+      ...props,
       label: "欄",
       modelValue: "",
       "onUpdate:modelValue": (modelValue: unknown) => wrapper.setProps({ modelValue }),
@@ -50,6 +53,8 @@ it.each([
   { written: "5,000", value: "5000", left: "5,000" },
   { written: "1000+200*20000", value: "1000+200*20000", left: "1,000+200*20,000" },
   { written: "1000+", value: "1000+", left: "1,000+" },
+  { written: "１０００＋２００＊２", value: "1000+200*2", left: "1,000+200*2" },
 ])("式の欄に「$written」と書くと、値は「$value」で、離れると「$left」になる", async ({ written, value, left }) => {
-  expect(await write(ExpressionField, written)).toEqual({ value, writing: written, left });
+  const states = await write(ExpressionField, written, { rounding: Math.ceil });
+  expect(states).toEqual({ value, writing: written, left });
 });

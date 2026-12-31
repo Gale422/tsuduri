@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="Values extends CommonListValues">
 import { isLoggedIn, loginUrl } from "../account/login";
 import SiteHeader from "../account/SiteHeader.vue";
+import type { GameInfo } from "../common/game-info";
 import { pageTitle } from "../common/page-title";
 import { searchWith } from "../common/query";
 import LabeledField from "../components/LabeledField.vue";
@@ -15,17 +16,14 @@ import type { Column, Condition, ShownRow } from "./list-search";
  * シートの一覧画面。opening の行のうち、query の条件に合う行を並べ替えてページに分ける。
  * query はアドレスの「?」からの項目。スロットは表の 1 行のセルで、列の幅は CSS の変数 --columns で決める
  */
-const { game, gameName, opening, columns, conditions, query } = defineProps<{
-  /** ゲームの略した名前 */
-  game: string;
-  gameName: string;
-  /** 権利表記 */
-  rights: string;
-  opening: ListOpening<Values>;
-  columns: readonly Column<ShownRow<Values>>[];
-  conditions: readonly Condition<ShownRow<Values>>[];
-  query: URLSearchParams;
-}>();
+const { game, gameName, opening, columns, conditions, query } = defineProps<
+  GameInfo & {
+    opening: ListOpening<Values>;
+    columns: readonly Column<ShownRow<Values>>[];
+    conditions: readonly Condition<ShownRow<Values>>[];
+    query: URLSearchParams;
+  }
+>();
 defineSlots<{ default(slotProps: { row: ShownRow<Values> }): unknown }>();
 
 const pageSize = 100;

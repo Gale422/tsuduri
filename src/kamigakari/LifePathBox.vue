@@ -26,7 +26,11 @@ const lifePath = defineModel<SheetContent["lifePath"]>({ required: true });
             <input v-model="lifePath[name].name" type="text" :aria-label="`${name}の名称`" />
           </td>
           <td>
-            <WrappingText v-model="lifePath[name].description" :label="`${name}の説明`" />
+            <WrappingText
+              v-model="lifePath[name].description"
+              :label="`${name}の説明`"
+              :rows="2"
+            />
           </td>
         </tr>
       </tbody>

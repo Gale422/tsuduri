@@ -1,5 +1,6 @@
 import type { MarkdownIt, StateBlock, Token } from "markdown-it";
 import { evaluate } from "../common/expression";
+import type { Rounding } from "../common/expression";
 import {
   addBlockRule,
   addInlineRule,
@@ -39,7 +40,10 @@ const foldStart = /^\[([>vVｖＶ])\](?:(#{1,4})[ \t]+)?(.*)$/;
 const foldEnd = /^\[-{3,}\][ \t]*$/;
 const calculation = /^[-+]?\d+(?:[-+*/]\d+)+$/;
 
-/** 複数行の欄だけで使える書式も読むようにする */
+/** 複数行の欄だけで使える書式を読む時に、parse の env に渡すもの。rounding は、割り算の端数の直し方 */
+export type BlockEnv = { rounding: Rounding };
+
+/** 複数行の欄だけで使える書式も読むようにする。parse の env には BlockEnv が要る */
 export function blockFormatting(markdown: MarkdownIt) {
   const { block, core } = markdown;
 
@@ -71,7 +75,8 @@ export function blockFormatting(markdown: MarkdownIt) {
   addInlineRule(markdown, "framed", /@\[([^[\]\n]+)\]/dy, (state, { indices, 1: text }) =>
     pushElement(state, "span", { class: "framed" }, () => {
       readRange(state, indices![1]!);
-      const value = calculation.test(text!) ? evaluate(text!) : undefined;
+      const { rounding } = state.env as BlockEnv;
+      const value = calculation.test(text!) ? evaluate(text!, rounding) : undefined;
       if (value !== undefined) state.pending += `＝${value}`;
     }),
   );

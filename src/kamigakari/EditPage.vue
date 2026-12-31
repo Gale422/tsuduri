@@ -10,6 +10,8 @@ import type { Visibility } from "../sheet/visibility";
 import AbilityBox from "./AbilityBox.vue";
 import BelongingsBoxes from "./BelongingsBoxes.vue";
 import { box, boxTitles, multilineFields } from "./boxes";
+import ConnectionBox from "./ConnectionBox.vue";
+import EmotionBox from "./EmotionBox.vue";
 import EquipmentBox from "./EquipmentBox.vue";
 import { kamigakari } from "./game";
 import GrowthBox from "./GrowthBox.vue";
@@ -24,7 +26,6 @@ import { sheetOutput } from "./output";
 import ProfileBox from "./ProfileBox.vue";
 import RaceBox from "./RaceBox.vue";
 import RegulationBox from "./RegulationBox.vue";
-import RelationBoxes from "./RelationBoxes.vue";
 import SessionBox from "./SessionBox.vue";
 import { readSheet } from "./sheet";
 import TalentBox from "./TalentBox.vue";
@@ -117,8 +118,11 @@ const regulationOpen = ref(!saved);
       </div>
       <div class="box-group">
         <ProfileBox v-model="sheet.profile" />
-        <LifePathBox v-model="sheet.lifePath" />
-        <RelationBoxes v-model:sheet="sheet" />
+        <div class="wrap sections">
+          <LifePathBox v-model="sheet.lifePath" class="life-path" />
+          <EmotionBox v-model="sheet.emotions" class="emotions" />
+        </div>
+        <ConnectionBox v-model="sheet.connections" />
         <TextBox v-model="sheet.memo" v-bind="box('memo')">
           <ActionForm
             v-if="applyLatest"
@@ -146,11 +150,21 @@ const regulationOpen = ref(!saved);
       </SessionBox>
     </template>
 
-    <template #footer><TotalsBar :totals /></template>
+    <template #footer><TotalsBar :sheet :totals /></template>
   </SheetEditor>
 </template>
 
 <style scoped>
+/* 感情のプレースホルダーが欄に入りきる幅を残せない時は、縦に並べる */
+.life-path {
+  --basis: 32em;
+  --grow: 1.6;
+}
+
+.emotions {
+  --basis: 20em;
+}
+
 .apply {
   margin-top: var(--space);
 }

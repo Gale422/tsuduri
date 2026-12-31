@@ -19,7 +19,9 @@ import { recordOf } from "../common/records";
 import { commonContentReaders, commonEntryNames } from "../sheet/content";
 import type { CommonContent } from "../sheet/content";
 import { contentForOthers } from "../sheet/for-others";
-import { onlyTransactions } from "../sheet/transactions";
+import { readMoney } from "../sheet/money";
+import type { Money } from "../sheet/money";
+import { onlyTransactionsInComment } from "../sheet/transactions";
 import { disclosed } from "../sheet/visibility";
 import type { Secrecy } from "../sheet/visibility";
 import {
@@ -299,7 +301,7 @@ export interface SheetContent extends CommonContent {
   battleExtra: CombatValues;
   totalExtra: CombatValues;
   moveExtra: Record<MoveName, NumberFieldValue>;
-  gold: { auto: boolean; amount: string };
+  gold: Money;
   belongings: Belonging[];
   transactions: string;
   emotions: Emotion[];
@@ -324,8 +326,7 @@ export const openFieldNames = [
 
 /** 複数行の書式を使える欄の名前から引く、コメントアウトの行の、ほかの人に渡す時の替え方 */
 const commentReplacements = {
-  /** 所持金の計算に使う金額の式だけを残す */
-  transactions: (comment: string) => `//${onlyTransactions(comment)}`,
+  transactions: onlyTransactionsInComment,
   memo: () => "",
   freeHistory: () => "",
 };
@@ -570,7 +571,7 @@ const readSheetFields = fields<SheetFields>(
     battleExtra: numberFields(combatNames),
     totalExtra: numberFields(combatNames),
     moveExtra: numberFields(moveNames),
-    gold: fields({ auto: flag(true), amount: text() }, { amount: "" }),
+    gold: readMoney,
     belongings: listOf(readBelonging),
     transactions: text(),
     emotions: fixedListOf(readEmotion, emotionRows.length),

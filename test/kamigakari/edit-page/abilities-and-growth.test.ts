@@ -142,7 +142,7 @@ describe("世界干渉LV", () => {
     await write("作成時の経験値", "12300");
     await write("世界干渉LV", level);
     expect(texts("#growth .level .caption")).toEqual([next]);
-    expect(texts("footer p")).toEqual([total]);
+    expect(texts("footer .exp")).toEqual([total]);
   });
 
   it.each([

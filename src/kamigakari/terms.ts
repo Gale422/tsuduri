@@ -127,14 +127,11 @@ export const highTalentLevels = ["5", "10", "15", "20"] as const;
 export const talentMarks = ["無印", "●", "◎", "※"] as const;
 export type TalentMark = (typeof talentMarks)[number];
 
+/** 1 つだけのタイミング */
+export const singleTimings = ["開始", "準備", "攻撃", "防御", "終了", "特殊", "常時"] as const;
+
 export const talentTimings = [
-  "開始",
-  "準備",
-  "攻撃",
-  "防御",
-  "終了",
-  "特殊",
-  "常時",
+  ...singleTimings,
   "開始／特殊",
   "開始／終了",
   "準備／特殊",
@@ -171,12 +168,16 @@ export const talentTargets = [
   "戦闘地帯",
   "1体（1マス）",
   "2体（2マス）",
+  "アイテム",
   "その他",
 ] as const;
 
-/** 使用回数の制限の候補。「―」は制限がないことを表し、ほかは期間ごとに回数を選ぶ */
+/** 使用回数の制限がないことを表す語 */
+export const unlimited = "―";
+
+/** 使用回数の制限の候補。制限がないことを表す語のほかは、期間ごとに回数を選ぶ */
 export const limitSuggestions: readonly (string | ChoiceGroup)[] = [
-  "―",
+  unlimited,
   ...["ターン中", "戦闘中", "シーン中", "セッション中"].map((period) => ({
     label: period,
     choices: Array.from({ length: 9 }, (_, index) => {

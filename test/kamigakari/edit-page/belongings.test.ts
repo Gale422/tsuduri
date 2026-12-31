@@ -164,26 +164,28 @@ describe("探索者セット", () => {
 });
 
 describe("所持金", () => {
-  it("自動計算はセッション履歴の G と収支履歴の和とその内訳を出す", async () => {
+  it("自動計算はセッション履歴の G と収支履歴の和とその内訳を出して、フッターの経験値の前にも和を出す", async () => {
     const { texts, values, write } = openPage();
     await write("セッションの G", "1000");
     await write("収支履歴", "品::-500*2 / 売却::+300");
-    expect([values("所持金"), texts("#gold .caption")]).toEqual([
+    expect([values("所持金"), texts("#gold .caption"), texts("footer p")]).toEqual([
       ["5,300"],
       ["セッション履歴のG6,000＋収支履歴-700＝5,300"],
+      ["所持金5,300G", "経験値[総計]0−世界干渉LV0＝残り0"],
     ]);
   });
 
-  it("自動計算をやめると計算した値が残って書き換えられる", async () => {
-    const { field, values, write } = openPage();
-    const states: unknown[] = [field("所持金").element.readOnly];
+  it("自動計算をやめて書いた額を、フッターにも出す", async () => {
+    const { field, texts, write } = openPage();
     await field("自動計算").setValue(false);
-    states.push(...values("所持金"), field("所持金").element.readOnly);
-    await write("所持金", "12");
-    states.push(...values("所持金"));
-    await field("自動計算").setValue(true);
-    states.push(...values("所持金"));
-    expect(states).toEqual([true, "5,000", false, "12", "5,000"]);
+    await write("所持金", "1234");
+    expect(texts("footer .gold")).toEqual(["所持金1,234G"]);
+  });
+
+  it("収支履歴に全角で書いた金額は、欄を離れると半角にして 3 桁ごとに区切って、所持金に足す", async () => {
+    const { values, write } = openPage();
+    await write("収支履歴", "剣：：－１０００＊２");
+    expect([values("収支履歴"), values("所持金")]).toEqual([["剣::-1,000*2"], ["3,000"]]);
   });
 
   it("収支履歴にプレースホルダーを出す", () => {

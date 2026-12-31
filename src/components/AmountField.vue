@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { NumberFieldValue } from "../common/number-field-value";
-import { halfWidth } from "../common/text";
 import ThousandsField from "./ThousandsField.vue";
 
 /** 3 桁ごとに「,」で区切って出す整数の入力欄。整数でない文字は未入力とみなす */
@@ -11,7 +10,7 @@ const value = defineModel<NumberFieldValue>({ required: true });
 const text = computed({
   get: () => String(value.value),
   set(written) {
-    const number = Number(halfWidth(written, /[０-９－]/g));
+    const number = Number(written);
     value.value = written.trim() !== "" && Number.isInteger(number) ? number : "";
   },
 });

@@ -309,6 +309,14 @@ const blockCases = [
       .join("と")}</p>`,
   },
   {
+    title: "ブロックの中の、割り切れない式",
+    text: "> @[10/4]\n\n|@[-10/4]|",
+    marked:
+      '<blockquote><p><span class="framed">10/4＝2</span></p></blockquote>' +
+      '<div class="table" style="margin-top: 1lh;"><table><tbody>' +
+      '<tr><td><span class="framed">-10/4＝-2</span></td></tr></tbody></table></div>',
+  },
+  {
     title: "書いたとおりの改行と空の行",
     text: "一\n二\n\n三\n\n\n- 四\n\n- 五",
     marked:
@@ -370,7 +378,7 @@ const tableCases = [
 
 it.each(lineCases)("$title を読む", ({ text, marked }) => {
   expect(html(formattedLine(text))).toBe(marked);
-  expect(html(formattedText(text).body)).toBe(`<p>${marked}</p>`);
+  expect(html(formattedText(text, Math.floor).body)).toBe(`<p>${marked}</p>`);
 });
 
 it.each([...lineCases, { title: "前と後ろの空白", text: " 名 ", plain: "名" }])(
@@ -396,13 +404,13 @@ it.each(lineCases)("ルビだけを読む時は、ルビでない$title を書�
 });
 
 it.each(blockCases)("$title を読む", ({ text, marked }) => {
-  expect(html(formattedText(text).body)).toBe(marked);
+  expect(html(formattedText(text, Math.floor).body)).toBe(marked);
 });
 
 it.each(blockCases)("$title は、コメントアウトの行の文字を消しても同じに読む", ({ text, marked }) => {
   const shown = replaceComments(text, () => "");
   expect(shown).not.toContain("消える");
-  expect(html(formattedText(shown).body)).toBe(marked);
+  expect(html(formattedText(shown, Math.floor).body)).toBe(marked);
 });
 
 it.each([
@@ -412,11 +420,11 @@ it.each([
   { text: "一", shows: true },
   { text: "# 一", shows: true },
 ])("「$text」に画面に出すものがあるかは $shows", ({ text, shows }) => {
-  expect(hasContent(formattedText(text))).toBe(shows);
+  expect(hasContent(formattedText(text, Math.floor))).toBe(shows);
 });
 
 it.each(tableCases)("表の$title を読む",({ text, marked }) => {
-  expect(html(formattedText(text).body)).toBe(
+  expect(html(formattedText(text, Math.floor).body)).toBe(
     `<div class="table"><table>${marked}</table></div>`,
   );
 });
@@ -425,13 +433,13 @@ it.each([
   { mark: "data-table", attr: 'class="data-table"' },
   { mark: "max-table", attr: 'style="width: 100%;"' },
 ])("表の初めの $mark の行で見た目を変える", ({ mark, attr }) => {
-  expect(html(formattedText(`|${mark}|\n|一|`).body)).toBe(
+  expect(html(formattedText(`|${mark}|\n|一|`, Math.floor).body)).toBe(
     `<div class="table"><table ${attr}><tbody><tr><td>一</td></tr></tbody></table></div>`,
   );
 });
 
 it("1 行目のいちばん大きな見出しを分ける", () => {
-  const { heading, body } = formattedText("# **経歴**\n文\n# 次");
+  const { heading, body } = formattedText("# **経歴**\n文\n# 次", Math.floor);
   expect(html(heading!)).toBe("<strong>経歴</strong>");
   expect(html(body)).toBe("<p>文</p><h3>次</h3>");
 });
@@ -447,7 +455,7 @@ it.each([
   { title: "行の途中の見出しと表と箇条書き", text: "名 # 名 |a|b| - 一 > 二 // 三" },
 ])("$title は書いた文字のまま", ({ text }) => {
   expect(plainText(text)).toBe(text);
-  expect(html(formattedText(text).body)).toBe(`<p>${text.replaceAll("<", "&lt;")}</p>`);
+  expect(html(formattedText(text, Math.floor).body)).toBe(`<p>${text.replaceAll("<", "&lt;")}</p>`);
 });
 
 it.each([
@@ -459,7 +467,7 @@ it.each([
   { title: "終わりの「|」がない表", text: "|一|二" },
   { title: "始まりのない折り畳みの終わり", text: "[---]" },
 ])("複数行の書式に似た$title は、書いた文字のまま改行して出す", ({ text }) => {
-  expect(html(formattedText(text).body)).toBe(`<p>${text.replaceAll("\n", "<br>")}</p>`);
+  expect(html(formattedText(text, Math.floor).body)).toBe(`<p>${text.replaceAll("\n", "<br>")}</p>`);
 });
 
 it.each([
@@ -471,5 +479,5 @@ it.each([
   { title: "たくさんの、変換しない複数の行", text: "```\n".repeat(20_001) },
   { title: "閉じ忘れた後のたくさんの改行と空白", text: `\`\`\`\n${"\n ".repeat(500_000)}` },
 ])("$title があっても止まらずに読む", { timeout: 5000 }, ({ text }) => {
-  expect(formattedText(text).body.length).toBeGreaterThan(0);
+  expect(formattedText(text, Math.floor).body.length).toBeGreaterThan(0);
 });

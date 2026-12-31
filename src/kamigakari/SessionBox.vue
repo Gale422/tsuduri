@@ -7,6 +7,7 @@ import LabeledField from "../components/LabeledField.vue";
 import SectionBox from "../components/SectionBox.vue";
 import WrappingText from "../components/WrappingText.vue";
 import { box } from "./boxes";
+import { kamigakari } from "./game";
 import { creationOf, emptySession } from "./sheet";
 import type { SheetContent } from "./sheet";
 import type { Totals } from "./totals";
@@ -53,10 +54,18 @@ const headings = {
               <input v-model="item.title" type="text" aria-label="セッションのタイトル" />
             </LabeledField>
             <LabeledField label="経験値" class="narrow">
-              <ExpressionField v-model="item.exp" label="セッションの経験値" />
+              <ExpressionField
+                v-model="item.exp"
+                label="セッションの経験値"
+                :rounding="kamigakari.rounding"
+              />
             </LabeledField>
             <LabeledField label="G" class="narrow">
-              <ExpressionField v-model="item.gold" label="セッションの G" />
+              <ExpressionField
+                v-model="item.gold"
+                label="セッションの G"
+                :rounding="kamigakari.rounding"
+              />
             </LabeledField>
             <LabeledField label="GM">
               <input v-model="item.gm" type="text" aria-label="GM" />

@@ -12,8 +12,8 @@ const parts = {
   preset: "{命中ダイス}D6 判定",
 };
 
-const linesOf = (settings: Partial<UnitSettings>) =>
-  paletteTextOf({ ...readUnitSettings(undefined), ...settings }, parts).split("\n");
+const linesOf = (settings: Partial<UnitSettings>, preset = parts.preset) =>
+  paletteTextOf({ ...readUnitSettings(undefined), ...settings }, { ...parts, preset }).split("\n");
 
 describe("手動パレットの配置", () => {
   const manual = "手で書いた行";
@@ -60,13 +60,14 @@ describe("後ろに付ける変数", () => {
   });
 });
 
-describe("手動パレットの書式", () => {
+describe("手動パレットとプリセットの書式", () => {
   const text = "|封神《ほうしん》の**太字**と[友#aB3xY9]と[頁](https://example.com/)";
   it.each([
     { plainText: false, line: "|封神《ほうしん》の**太字**と友と頁" },
     { plainText: true, line: "封神(ほうしん)の太字と友と頁" },
   ])("書式を取り除くかが $plainText の時は「$line」", ({ plainText, line }) => {
     expect(linesOf({ palette: text, plainText })).toEqual([line]);
+    expect(linesOf({ plainText }, text)).toEqual([line]);
   });
 
   it.each([

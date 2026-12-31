@@ -15,14 +15,15 @@ const framesText = ({ talentFrames }: SheetContent) =>
   talentFrames.map(({ kind, level }) => `${level}${kind}`).join(" ");
 
 const creationFrames = "1種族 1種族 1自動 1自動 1選択 1選択";
-const framesToTen =
-  "2選択 3選択 4選択 5選択 5種族 6選択 7選択 8選択 9選択 10選択 10種族 10自動";
+const framesToTwenty =
+  "2選択 3選択 4選択 5選択 5種族 6選択 7選択 8選択 9選択 10選択 10種族 10自動 " +
+  "11選択 12選択 13選択 14選択 15選択 15種族 16選択 17選択 18選択 19選択 20選択 20種族 20自動";
 
 describe("タレントの枠", () => {
   it.each([
     { level: 1, frames: creationFrames },
     { level: 5, frames: `${creationFrames} 2選択 3選択 4選択 5選択 5種族` },
-    { level: 10, frames: `${creationFrames} ${framesToTen}` },
+    { level: 20, frames: `${creationFrames} ${framesToTwenty}` },
   ])("世界干渉LV $level までに増える", ({ level, frames }) => {
     expect(framesText(sheetAt(level))).toBe(frames);
   });

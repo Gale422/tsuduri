@@ -1,6 +1,7 @@
 import { evaluate } from "../common/expression";
 import { isSame, moveRow } from "../common/rows";
 import { joinFilled } from "../common/text";
+import { kamigakari } from "./game";
 import type { OfficialLatentTrait } from "./official";
 import { emptyPlace, emptyTalent, titlesOf, titleText } from "./sheet";
 import type {
@@ -35,6 +36,9 @@ export const costLinesOf = ({
   ...alternativeCosts.filter((each) => each !== "").map((each) => `代替 ${each}`),
   ...paidCounts.filter((paid) => paid !== "").map((paid) => `消費済み ${paid}個`),
 ];
+
+/** コストの欄に出す行を、1 行につないだもの */
+export const costTextOf = (talent: Talent): string => joinFilled(costLinesOf(talent), " ");
 
 /** 潜在特性を 1 つずつ置いた、作成時の枠を作る */
 export const latentFramesOf = (traits: readonly OfficialLatentTrait[]): TalentFrame[] =>
@@ -119,7 +123,7 @@ export function isMisplaced(frame: TalentFrame | undefined, talent: Talent): boo
  * 取得した世界干渉LV が 1 以上の数として読めない称号は、ないものとする
  */
 function isAcquiredBy({ level: text }: AcquiredTitle, frame: TalentFrame): boolean {
-  const level = evaluate(text) ?? 0;
+  const level = evaluate(text, kamigakari.rounding) ?? 0;
   return level >= 1 && level <= frame.level;
 }
 

@@ -6,7 +6,7 @@ import { sum } from "../common/records";
 import AmountField from "../components/AmountField.vue";
 import { vModal } from "../components/modal";
 import NumberField from "../components/NumberField.vue";
-import { goodsOf, sell } from "./sale";
+import { goodsOf, isInRange, sell } from "./sale";
 import type { SheetContent } from "./sheet";
 
 /** シートの所持品と装備品から売る物を選んで売る窓。加わると開く。売るかやめると close を起こす */
@@ -25,7 +25,10 @@ const sales = computed(() =>
     }))
     .filter(({ count }) => count > 0),
 );
-const total = computed(() => sum(sales.value.map(({ count, salePrice }) => count * salePrice)));
+/** 個数と売値が範囲の中にある物の、売値の合計 */
+const total = computed(() =>
+  sum(sales.value.filter(isInRange).map(({ count, salePrice }) => count * salePrice)),
+);
 
 const form = useTemplateRef("form");
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { ref } from "vue";
 import AmountField from "../components/AmountField.vue";
 import EditableRows from "../components/EditableRows.vue";
 import IconButton from "../components/IconButton.vue";
@@ -7,9 +7,9 @@ import LabeledField from "../components/LabeledField.vue";
 import NumberField from "../components/NumberField.vue";
 import SectionBox from "../components/SectionBox.vue";
 import SuggestedText from "../components/SuggestedText.vue";
-import ThousandsField from "../components/ThousandsField.vue";
 import WrappingText from "../components/WrappingText.vue";
-import TextBox from "../sheet/TextBox.vue";
+import MoneyBox from "../sheet/MoneyBox.vue";
+import TransactionsBox from "../sheet/TransactionsBox.vue";
 import { groupedByKind } from "./belongings";
 import { box } from "./boxes";
 import SaleWindow from "./SaleWindow.vue";
@@ -19,19 +19,8 @@ import { belongingKinds } from "./terms";
 import type { Totals } from "./totals";
 
 /** 所持金と所持品と収支履歴のセクション */
-const { totals } = defineProps<{ totals: Totals }>();
+defineProps<{ totals: Totals }>();
 const sheet = defineModel<SheetContent>("sheet", { required: true });
-
-const total = computed(() => totals.gold.total.toLocaleString());
-
-/** 自動計算をやめる時は、計算した所持金を入力欄に残す */
-const auto = computed({
-  get: () => sheet.value.gold.auto,
-  set(next) {
-    if (!next) sheet.value.gold.amount = String(totals.gold.total);
-    sheet.value.gold.auto = next;
-  },
-});
 
 /** 所持品を種別の順に並べ直す */
 function gatherByKind() {
@@ -44,27 +33,10 @@ const headings = ["名称", "個数", "種別", "価格", "効果"];
 </script>
 
 <template>
-  <SectionBox v-bind="box('gold')">
-    <div class="gold">
-      <input
-        v-if="auto"
-        type="text"
-        readonly
-        :value="total"
-        aria-label="所持金"
-      />
-      <ThousandsField v-else v-model="sheet.gold.amount" label="所持金" />
-      <span>G</span>
-      <label class="chip">
-        <input v-model="auto" type="checkbox" />
-        自動計算
-      </label>
-      <span class="caption">
-        セッション履歴の G {{ totals.gold.sessions.toLocaleString() }} ＋ 収支履歴
-        {{ totals.gold.transactions.toLocaleString() }} ＝ {{ total }}
-      </span>
-    </div>
-  </SectionBox>
+  <MoneyBox v-model="sheet.gold" v-bind="box('gold')" :total="totals.gold.total" unit="G">
+    セッション履歴の G {{ totals.gold.sessions.toLocaleString() }} ＋ 収支履歴
+    {{ totals.gold.transactions.toLocaleString() }}
+  </MoneyBox>
 
   <SectionBox v-bind="box('belongings')">
     <template #tools>
@@ -110,34 +82,16 @@ const headings = ["名称", "個数", "種別", "価格", "効果"];
   </SectionBox>
   <SaleWindow v-if="isSelling" v-model:sheet="sheet" @close="isSelling = false" />
 
-  <TextBox
+  <TransactionsBox
     v-model="sheet.transactions"
     v-bind="box('transactions')"
+    :money="box('gold').title"
     placeholder="例）購入した品::-500*2 / 素材の売却::+300"
-  >
-    <p class="note">
-      「::」に続けて書いた金額が所持金に加減算されます。セッション履歴に記入された G
-      は自動的に加算されます。
-    </p>
-  </TextBox>
+    note="セッション履歴に記入された G は自動的に加算されます。"
+  />
 </template>
 
 <style scoped>
-.gold {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap) 0.6em;
-  align-items: center;
-}
-
-.gold > input {
-  width: 8em;
-  height: 2.25rem;
-  font-size: 1.2rem;
-  font-weight: bold;
-  text-align: right;
-}
-
 .grid-table {
   --columns: auto minmax(10em, 1.2fr) 4em 7em 5em minmax(12em, 3fr) auto;
 }

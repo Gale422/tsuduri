@@ -144,6 +144,7 @@ describe("戦闘値と総計", () => {
     { title: "いちばん上の武器だけを使う", several: false, items: [sword, dagger], text: "命中1 物D4 行動値3" },
     { title: "外した武器は使わない", several: false, items: [{ ...sword, equipped: false }, dagger], text: "命中2 物D3 行動値4" },
     { title: "何も書いていない武器は使わない", several: false, items: [emptyHandItem(), dagger], text: "命中2 物D3 行動値4" },
+    { title: "追加効果だけを書いた武器も使う", several: false, items: [{ ...emptyHandItem(), effects: [effectOf("命中", 10)] }, dagger], text: "命中10 物D0 行動値5" },
     { title: "今の種別にない欄だけの武器は使わない", several: false, items: [{ ...emptyHandItem(), kind: "魔法武器", shape: "剣" }, dagger], text: "命中2 物D3 行動値4" },
     { title: "種別が違ってもいちばん上だけを使う", several: false, items: [bow, sword], text: "命中3 物D5 行動値2" },
     { title: "2 つ以上装備できれば同じ種別を足す", several: true, items: [sword, dagger], text: "命中3 物D7 行動値2" },
@@ -362,5 +363,16 @@ describe("経験値と所持金", () => {
       sheet.transactions = "購入::-500";
     });
     expect(gold).toEqual({ sessions: 7000, transactions: -500, total: 6500 });
+  });
+
+  it("式の割り算の端数は切り上げる", () => {
+    const { exp, gold } = calculate((sheet) => {
+      Object.assign(sheet.regulation, { method: "exp", exp: 0 });
+      sheet.sessions[0]!.exp = "100/3";
+      sheet.sessions[0]!.gold = "1000/3";
+      sheet.transactions = "会費::-1000/3 / 分け前::+10/4";
+    });
+    expect(exp.gained).toBe(34);
+    expect(gold).toEqual({ sessions: 5334, transactions: -331, total: 5003 });
   });
 });

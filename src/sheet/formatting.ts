@@ -1,9 +1,11 @@
 import MarkdownParser from "markdown-it";
 import type { MarkdownIt } from "markdown-it";
 import cjkFriendly from "markdown-it-cjk-friendly";
+import type { Rounding } from "../common/expression";
 import type { MarkupNode } from "../common/markdown";
 import { addInlineRule, nodesOf, pushElement, readRange } from "../common/markdown";
 import { blockFormatting } from "./block-formatting";
+import type { BlockEnv } from "./block-formatting";
 import { sheetIdPattern } from "./sheet-id";
 
 /** 書式の始まりになりうる文字の手前まで */
@@ -107,9 +109,13 @@ export interface FormattedText {
 export const hasContent = ({ heading, body }: FormattedText): boolean =>
   heading !== undefined || body.length > 0;
 
-/** 複数行の文字の書式を読む。1 行目がいちばん大きな見出しなら、その中身を heading に分ける */
-export function formattedText(text: string): FormattedText {
-  const nodes = nodesOf(textMarkdown.parse(text, {}));
+/**
+ * 複数行の文字の書式を読む。1 行目がいちばん大きな見出しなら、その中身を heading に分ける。
+ * 計算する式の割り算の端数は rounding で直す
+ */
+export function formattedText(text: string, rounding: Rounding): FormattedText {
+  const env: BlockEnv = { rounding };
+  const nodes = nodesOf(textMarkdown.parse(text, env));
   const [first, ...rest] = nodes;
   return text.startsWith("# ") && typeof first === "object" && first.tag === "h3"
     ? { heading: first.children, body: rest }

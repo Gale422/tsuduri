@@ -473,24 +473,19 @@ describe("項目", () => {
     expect(page.find("#transactions .expense").text()).toBe("-500");
   });
 
-  it("コメントアウトの行だけの収支履歴と自由記入の履歴は出さない", () => {
-    const { page } = open((sheet) => {
-      sheet.transactions = "//水::-500";
-      sheet.freeHistory = "//昔のこと\n//今のこと";
+  it("複数行の欄に書いた式は、割り算の端数を切り上げて計算する", () => {
+    const { page, texts } = open((sheet) => {
+      sheet.transactions = "@[10/4] / 水::-500 / 差し引きなし::10/4-3";
+      sheet.memo = "@[10/4]";
+      sheet.freeHistory = "@[10/4]";
     });
-    expect(page.find("#transactions").exists()).toBe(false);
-    expect(page.find("#free-history").exists()).toBe(false);
+    expect(texts(".framed")).toEqual(["10/4＝3", "10/4＝3", "10/4＝3"]);
+    expect(page.findAll("#transactions .expense").map((amount) => amount.text())).toEqual(["-500"]);
   });
 
-  it("収支履歴は、展開するまで高さを決めて出す", async () => {
-    const { page, press } = open((sheet) => (sheet.transactions = "水::-500"));
-    const limited = () => page.get("#transactions").classes("limited");
-    const states = [limited()];
-    await press("収支履歴を展開");
-    states.push(limited());
-    await press("収支履歴を畳む");
-    states.push(limited());
-    expect(states).toEqual([true, false, true]);
+  it("コメントアウトの行だけの自由記入の履歴は出さない", () => {
+    const { page } = open((sheet) => (sheet.freeHistory = "//昔のこと\n//今のこと"));
+    expect(page.find("#free-history").exists()).toBe(false);
   });
 
   it("感情とコネクションを出す", () => {
@@ -559,7 +554,7 @@ describe("セッション履歴", () => {
     const { texts } = open((sheet) => {
       sheet.regulation = { method: "exp", level: 1, exp: 1300, gold: 5000, memo: "作成の備考" };
       sheet.sessions = [
-        { ...session, date: "1/1", title: "一", exp: "100+20", gold: "1000", members: "甲、乙,丙 丁" },
+        { ...session, date: "1/1", title: "一", exp: "1000+20", gold: "1000", members: "甲、乙,丙 丁" },
         emptySession(),
         { ...session, title: "二", gm: "" },
         { ...session, title: "三", memo: "備" },
@@ -567,10 +562,10 @@ describe("セッション履歴", () => {
     });
     expect(texts("#sessions .session")).toEqual([
       "キャラクター作成経験値1,300G5,000作成の備考",
-      "No.1日付1/1タイトル一経験値100+20G1,000GM進参加者甲乙丙丁",
+      "No.1日付1/1タイトル一経験値1,000+20G1,000GM進参加者甲乙丙丁",
       "No.日付タイトル二経験値GGM参加者",
       "No.2日付タイトル三経験値GGM進参加者備",
-      "取得総計経験値1,420G6,000",
+      "取得総計経験値2,320G6,000",
     ]);
   });
 

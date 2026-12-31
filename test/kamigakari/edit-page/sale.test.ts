@@ -128,16 +128,6 @@ describe("売却", () => {
     expect(page.values("所持金")).toEqual([(5000 - 500 + 1653).toLocaleString()]);
   });
 
-  it("収支履歴が改行で終わっていれば、改行を重ねない", async () => {
-    const page = await openSale((sheet) => {
-      fill(sheet);
-      sheet.transactions = "水::-5\n";
-    });
-    await page.write("薬の売る個数", "1");
-    await page.press("売却する");
-    expect(page.values("収支履歴")).toEqual(["水::-5\n薬 1個売却 ::+1*1"]);
-  });
-
   it("欄で Enter キーを押しても、売らずに窓を開いたままにする", async () => {
     const page = await openSale(fill);
     await page.write("薬の売る個数", "2");
@@ -150,6 +140,7 @@ describe("売却", () => {
   it.each([
     { count: "1", price: "0", written: "品 1個売却 ::+0*1" },
     { count: "3", price: "10", written: "品 3個売却 ::+10*3" },
+    { count: "2", price: "1000", written: "品 2個売却 ::+1,000*2" },
     { count: "", price: "10", written: "" },
     { count: "0", price: "10", written: "" },
     { count: "4", price: "10", written: "" },
@@ -164,6 +155,18 @@ describe("売却", () => {
     await page.write("品の 1 個の売値", price);
     await page.press("売却する");
     expect(page.values("収支履歴")).toEqual([written]);
+  });
+
+  it.each([
+    { count: "4", price: "300" },
+    { count: "1.5", price: "300" },
+    { count: "1", price: "-1" },
+  ])("個数か売値が範囲の外の物は、合計に足さない：3 個持っている物を、個数「$count」と売値「$price」", async ({ count, price }) => {
+    const page = await openSale(fill);
+    await page.write("薬の売る個数", "2");
+    await page.write("断片の売る個数", count);
+    await page.write("断片の 1 個の売値", price);
+    expect(page.texts("dialog b")).toEqual(["合計2G"]);
   });
 
   it("やめると何も変えずに窓を閉じる", async () => {

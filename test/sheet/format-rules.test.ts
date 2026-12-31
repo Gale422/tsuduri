@@ -27,11 +27,12 @@ it.each(rulesIn(0))("どの文字の欄でも、$name の例は書式を変換�
 });
 
 it("書式のない複数行の文字は、1 つの段落で出る", () => {
-  expect(formattedText("文字\n  続き").body).toEqual([plainParagraph("文字\n  続き")]);
+  const { body } = formattedText("文字\n  続き", Math.ceil);
+  expect(body).toEqual([plainParagraph("文字\n  続き")]);
 });
 
 it.each([...rulesIn(1), ...rulesIn(2)])("複数行の欄で、$name の例は書式を変換して出る", ({ example }) => {
-  expect(formattedText(example).body).not.toEqual([plainParagraph(example)]);
+  expect(formattedText(example, Math.ceil).body).not.toEqual([plainParagraph(example)]);
 });
 
 it("仕様書にある書き方を、全部の例のどれかの行に載せる", () => {

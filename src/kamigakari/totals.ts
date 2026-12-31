@@ -2,6 +2,7 @@ import { evaluate } from "../common/expression";
 import { numberOf } from "../common/number-field-value";
 import { recordOf, sum } from "../common/records";
 import { sumOfTransactions } from "../sheet/transactions";
+import { kamigakari } from "./game";
 import { handItemFieldsOf, isFilled } from "./items";
 import { creationOf, hasTwoGrips, isMarkedGun, isWeapon, levelOf } from "./sheet";
 import type { GripModifiers, HandItem, Item, SheetContent, Weapon } from "./sheet";
@@ -256,11 +257,12 @@ export function totalsOf(sheet: SheetContent): Totals {
   });
 
   const creation = creationOf(sheet.regulation);
-  const gained = creation.exp + sum(sheet.sessions.map(({ exp }) => evaluate(exp) ?? 0));
+  const sumInSessions = (name: "exp" | "gold") =>
+    sum(sheet.sessions.map((session) => evaluate(session[name], kamigakari.rounding) ?? 0));
+  const gained = creation.exp + sumInSessions("exp");
   const spent = sum(levelCosts.slice(creation.level - 1, level - 1));
-  const sessions =
-    numberOf(sheet.regulation.gold) + sum(sheet.sessions.map(({ gold }) => evaluate(gold) ?? 0));
-  const transactions = sumOfTransactions(sheet.transactions);
+  const sessions = numberOf(sheet.regulation.gold) + sumInSessions("gold");
+  const transactions = sumOfTransactions(sheet.transactions, kamigakari.rounding);
 
   return {
     level,

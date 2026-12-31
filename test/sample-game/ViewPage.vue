@@ -24,7 +24,7 @@ defineProps<{ id?: string; opening: ViewOpening<SampleContent> }>();
       id="memo"
       title="メモ"
       field="memo"
-      :text="formattedText(opening.content.memo)"
+      :text="formattedText(opening.content.memo, sampleGame.rounding)"
     />
   </SheetViewer>
 </template>

@@ -2,6 +2,8 @@ import { env, exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AccountOpening } from "../../src/account/api";
 import { newSheet } from "../../src/kamigakari/sheet";
+import { isAdmin } from "../../src/server/login-routes";
+import type { Account } from "../../src/server/logins";
 import type { EditedSheet } from "../../src/sheet/api";
 import {
   answerHuman,
@@ -222,11 +224,12 @@ describe("ログイン", () => {
 
 describe("復旧用の番号", () => {
   let cookie: string;
+  let others: string;
   let recoveryCode: string;
   beforeEach(async () => {
     cookie = await logIn(owner);
     ({ recoveryCode } = await openingFor(cookie));
-    await logIn(other);
+    others = await logIn(other);
   });
 
   const reset = (loginId: string, code: string, word = "次の合言葉") =>
@@ -236,9 +239,9 @@ describe("復旧用の番号", () => {
     expect((await post("check-code", { loginId: "OWNER", recoveryCode })).status).toBe(204);
   });
 
-  it("再設定すると、前のパスワードと全部のログインが終わる。番号は変わらない", async () => {
+  it("再設定すると、そのアカウントだけの、前のパスワードと全部のログインが終わる。番号は変わらない", async () => {
     expect((await reset("owner", recoveryCode)).status).toBe(204);
-    expect(await isLoggedIn(cookie)).toBe(false);
+    expect(await Promise.all([cookie, others].map(isLoggedIn))).toEqual([false, true]);
     expect(await refusalOf(await tryLogin("owner"))).toEqual(wrongIdOrPassword);
     const response = await tryLogin("owner", "次の合言葉");
     expect((await openingFor(loginCookieOf(response))).recoveryCode).toBe(recoveryCode);
@@ -278,6 +281,14 @@ describe("復旧用の番号", () => {
     const response = await post("find-id", { recoveryCode, passwordKey });
     expect(await refusalOf(response)).toEqual(expected);
   });
+});
+
+it.each([
+  { loginId: "admin", expected: true },
+  { loginId: "OWNER", expected: true },
+  { loginId: "own", expected: false },
+])("管理者の ID が「admin,Owner」なら、「$loginId」が管理者かは $expected", ({ loginId, expected }) => {
+  expect(isAdmin({ ADMIN_IDS: "admin,Owner" } as Env, { loginId } as Account)).toBe(expected);
 });
 
 describe("よそのサイトからの要求", () => {

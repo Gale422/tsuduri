@@ -296,10 +296,11 @@ it("コマに書く紹介は、メモのほかは書式を除く", () => {
   });
 });
 
-it("計算したものに、総計から作ったパレットのプリセットを入れる", () => {
-  expect(sheetOutput.calculate(newSheet()).preset.split("\n")[0]).toBe(
+it("計算したものに、パレットのプリセットを入れる", () => {
+  expect(sheetOutput.calculate(newSheet()).preset.split("\n").slice(0, 2)).toEqual([
+    "◆判定",
     "{体力判定ダイス}D6+{体力判定}>=? 【体力】判定",
-  );
+  ]);
 });
 
 it("コマのステータスを、出力するものだけ書く", () => {

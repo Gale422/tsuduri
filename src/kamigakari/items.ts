@@ -43,6 +43,10 @@ export interface LabeledValue {
 
 const isFilledField = ({ value }: LabeledValue): boolean => value !== "";
 
+/** item から、kind の武器の性能を書くテキストの欄の値を取り出す */
+export const weaponTextFieldsOf = (item: HandItem, kind: WeaponKind): LabeledValue[] =>
+  weaponTextsOf(kind).map(({ key, label }) => ({ label, value: item[key] }));
+
 /** 鎧の種類に特有の欄の値 */
 export const armorFieldsOf = ({ values }: Pick<Armor, "values">): LabeledValue[] =>
   armorValueNames.map((name) => ({ label: name, value: values[name] }));
@@ -57,7 +61,7 @@ export function handItemFieldsOf(item: HandItem): LabeledValue[] {
   if (!isWeapon(item)) return armorFieldsOf(item);
   return [
     ...(item.kind === "肉弾武器" ? [{ label: "形状", value: item.shape }] : []),
-    ...weaponTextsOf(item.kind).map(({ key, label }) => ({ label, value: item[key] })),
+    ...weaponTextFieldsOf(item, item.kind),
     { label: attackNamesOf[item.kind].check, value: item.check },
     ...gripsOf(item).flatMap(({ damage, initiative, modifiers }) => [
       { label: damage, value: modifiers.damage },

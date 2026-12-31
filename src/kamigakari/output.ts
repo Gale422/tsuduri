@@ -53,7 +53,7 @@ export const sheetOutput: SheetOutput<SheetContent> = {
       values: calculatedValues(sheet, totals),
       statuses: fixedStatuses(sheet, totals),
       variables: paletteVariables(totals),
-      preset: presetPalette(totals),
+      preset: presetPalette(sheet, totals),
     };
   },
   introductionOf,

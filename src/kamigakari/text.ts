@@ -13,7 +13,7 @@ import { combatRowsOf } from "./combat-rows";
 import { shownAccessoryOf, shownArmorOf, shownHandItemOf } from "./items";
 import type { LabeledValue, ShownItem } from "./items";
 import type { SheetContent, TalentFrame } from "./sheet";
-import { costLinesOf, frameNameOf } from "./talents";
+import { costTextOf, frameNameOf } from "./talents";
 import { abilityNames, attackKinds, combatNames, derivedNames, moveNames } from "./terms";
 import { totalsOf } from "./totals";
 import type { Totals } from "./totals";
@@ -79,7 +79,7 @@ const talentText = (frames: readonly TalentFrame[]) =>
           talent.timing,
           talent.range,
           talent.target,
-          joinFilled(costLinesOf(talent), " "),
+          costTextOf(talent),
           talent.limit,
           talent.source,
           talent.reference,
@@ -126,13 +126,13 @@ export function sheetTextOf(content: SheetContent): string {
       ...(sheet.equipsMultipleWeapons ? ["武器を2つ以上装備できるタレントを取得済み"] : []),
       ...items.map(itemText),
     ]),
-    sectionText(boxTitles["life-path"], tableText(lifePathTableOf(sheet))),
     sectionText("タレント", talentText(sheet.talentFrames)),
     sectionText(boxTitles.gold, `${goldOf(sheet, totals)}G`),
     listText(
       boxTitles.belongings,
       belongingTablesOf(sheet).map(({ kind, table }) => `［${kind}］\n${tableText(table)}`),
     ),
+    sectionText(boxTitles["life-path"], tableText(lifePathTableOf(sheet))),
     sectionText(boxTitles.emotions, tableText(emotionTableOf(sheet))),
     sectionText(boxTitles.connections, tableText(connectionTableOf(sheet))),
     sectionText(boxTitles.memo, sheet.memo),

@@ -14,7 +14,7 @@ const stateOf = ({ texts, values }: ReturnType<typeof openPage>) => ({
   level: values("世界干渉LV"),
   gold: values("作成時の所持金"),
   history: texts("#sessions .fixed")[0],
-  footer: texts("footer p")[0],
+  footer: texts("footer .exp")[0],
 });
 
 describe("レベル式", () => {
@@ -36,7 +36,7 @@ describe("レベル式", () => {
     await page.write("作成時の世界干渉LV", "14");
     await page.write("セッションの経験値", "1000");
     await page.press("世界干渉LV を 1 上げる");
-    expect(page.texts("footer p")).toEqual(["経験値[総計]1,000−世界干渉LV900＝残り100"]);
+    expect(page.texts("footer .exp")).toEqual(["経験値[総計]1,000−世界干渉LV900＝残り100"]);
   });
 
   it.each([

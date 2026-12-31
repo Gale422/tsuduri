@@ -19,17 +19,23 @@ export function variableLines(variables: readonly PaletteVariable[]): string {
   return variables.map(({ name, value }) => `//${name}=${value}`).join("\n");
 }
 
+/** 複数行の文字のリンクを、その中の文字にする。書式を取り除く設定なら、ほかの書式の記号も除く */
+const unitTextOf = ({ plainText }: UnitSettings, text: string): string =>
+  text
+    .split("\n")
+    .map(plainText ? undecoratedLine : unlinkedLine)
+    .join("\n");
+
 /** コマの設定に従うプリセット。変数を使う設定でなければ、変数の名前を値に替える */
-export const presetOf = (
-  { usesVariables }: UnitSettings,
-  { variables, preset }: PaletteParts,
-): string =>
-  usesVariables
-    ? preset
+export function presetOf(unit: UnitSettings, { variables, preset }: PaletteParts): string {
+  const text = unitTextOf(unit, preset);
+  return unit.usesVariables
+    ? text
     : variables.reduce(
-        (text, { name, value }) => text.replaceAll(`{${name}}`, String(value)),
-        preset,
+        (replaced, { name, value }) => replaced.replaceAll(`{${name}}`, String(value)),
+        text,
       );
+}
 
 /**
  * コマの設定に従って作る、チャットパレットの文。行と変数の定義の間は、空の行で区切る。
@@ -38,10 +44,7 @@ export const presetOf = (
 export function paletteTextOf(unit: UnitSettings, parts: PaletteParts): string {
   const { variables } = parts;
   const preset = presetOf(unit, parts);
-  const manual = unit.palette
-    .split("\n")
-    .map(unit.plainText ? undecoratedLine : unlinkedLine)
-    .join("\n");
+  const manual = unitTextOf(unit, unit.palette);
   const placed = {
     exchange: [manual || preset],
     begin: [manual, preset],
